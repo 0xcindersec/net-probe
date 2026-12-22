@@ -106,13 +106,21 @@ def main():
         else:
             rec[a][k] = val(r)
     # phase 2: want token info + balances
-    wants = sorted({v["want"] for v in rec.values() if v.get("want")})
+    wants = sorted({v["want"].lower() for v in rec.values() if v.get("want")})
     print(f"wants={len(wants)}", flush=True)
     calls2 = []; meta2 = {}
+    # map want -> vault addrs + their strategy addrs (only these need balanceOf)
+    waddrs = {}
+    for a, v in rec.items():
+        w = (v.get("want") or "").lower()
+        if w:
+            waddrs.setdefault(w, set()).add(a)
+            if v.get("strategy"): waddrs[w].add(v["strategy"].lower())
     for w in wants:
+        w = w.lower()
         meta2[len(calls2)] = (w, "symbol"); calls2.append(call(w, SEL["symbol"]))
         meta2[len(calls2)] = (w, "decimals"); calls2.append(call(w, SEL["decimals"]))
-        for a in addrs:
+        for a in sorted(waddrs.get(w, set())):
             meta2[len(calls2)] = (w, "bal:" + a); calls2.append(call(w, "0x70a08231" + pad(a)))
     res2 = batch(rpc, calls2)
     tok = {w: {} for w in wants}
