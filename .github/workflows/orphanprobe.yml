@@ -1,0 +1,13 @@
+name: orphanprobe
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['orphanprobe.py','orphan_list.json']
+jobs:
+  orphanprobe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 orphanprobe.py
