@@ -10,4 +10,4 @@ jobs:
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
-      - run: python3 codeprobe.py > codeprobe.log 2>&1; wc -c codeprobe.log; grep -v CODEHEX codeprobe.log | head -60
+      - run: python3 codeprobe.py > codeprobe.log 2>&1; wc -c codeprobe.log; grep -E "^(CODE|CODEHEX|NONZERO|SLOT)" codeprobe.log
