@@ -1,0 +1,13 @@
+name: apiprobe
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['apiprobe.py']
+jobs:
+  apiprobe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 apiprobe.py > apiprobe.log 2>&1; tail -c 240000 apiprobe.log
