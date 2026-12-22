@@ -1,37 +1,41 @@
 #!/bin/bash
 set -u
-OUT=/tmp/out; mkdir -p $OUT/js
-echo "### PROBE2 START $(date -u +%FT%TZ)"
-curl -sS -m 30 -D $OUT/index.headers -o $OUT/index.html https://app.beefy.finance/
-curl -sS -m 20 -D $OUT/version.headers -o $OUT/version.json https://app.beefy.finance/version.json
-echo "index $(wc -c < $OUT/index.html) version: $(cat $OUT/version.json)"
-ENTRY=$(grep -oE '/assets/js/[^"]+\.js' $OUT/index.html | head -1)
-echo "entry=$ENTRY"
-curl -sS -m 60 -o $OUT/js/entry.js "https://app.beefy.finance$ENTRY"
-echo "entry size $(wc -c < $OUT/js/entry.js)"
-echo "### chunk refs"
-grep -oE '"[A-Za-z0-9_.-]+-[A-Za-z0-9_-]{8}\.js"|/assets/js/[A-Za-z0-9_.-]+\.js|assets/js/[A-Za-z0-9_.-]+\.js' $OUT/js/entry.js | tr -d '"' | sed 's#^/##; s#^assets#assets#' | sort -u > $OUT/chunks.txt
-wc -l $OUT/chunks.txt; head -20 $OUT/chunks.txt
-n=0
-while read c; do
-  case "$c" in assets/js/*) u="https://app.beefy.finance/$c";; *) u="https://app.beefy.finance/assets/js/$c";; esac
-  n=$((n+1)); [ $n -gt 80 ] && break
-  f=$OUT/js/$(basename $c)
-  curl -sS -m 30 -o "$f" "$u" || rm -f "$f"
-done < $OUT/chunks.txt
-echo "### downloaded js: $(ls $OUT/js | wc -l) files, total $(du -sb $OUT/js | cut -f1) bytes"
-echo "### asset manifest / other refs"
-grep -oE '/assets/[A-Za-z0-9_./-]+\.(json|wasm|png|svg|css|js)' $OUT/index.html $OUT/js/entry.js | cut -d: -f2 | sort -u | head -40 > $OUT/assets.txt
-cat $OUT/assets.txt | head -40
-echo "### api endpoints"
-for u in https://api.beefy.finance/ https://api.beefy.finance/vaults https://api.beefy.finance/prices https://api.beefy.finance/apy https://api.beefy.finance/offchain-rewards/active https://api.beefy.finance/articles/latest https://data.beefy.finance/api/v1 https://clm-api.beefy.finance/ https://merkl-api.beefy.finance/ https://databarn.beefy.finance/api/v1 https://cctp-relay.beefy.com/; do
-  code=$(curl -sS -m 15 -D /tmp/h -o /tmp/b -w '%{http_code}' "$u" 2>/dev/null || echo ERR)
-  echo "$u -> $code size=$(wc -c < /tmp/b 2>/dev/null) acao=$(grep -i '^access-control-allow-origin' /tmp/h | tr -d '\r' | head -1)"
+OUT=/tmp/out; mkdir -p $OUT
+echo "### PROBE3 START $(date -u +%FT%TZ)"
+echo "### redirect edge cases"
+for u in \
+ 'https://app.beefy.finance//evil.com' \
+ 'https://app.beefy.finance/%2F%2Fevil.com' \
+ 'https://app.beefy.finance/bsc/vault/0x1234' \
+ 'https://app.beefy.finance/foo/vault/%2F%2Fevil.com' \
+ 'https://app.beefy.finance/vault/https%3A%2F%2Fevil.com' \
+ 'https://app.beefy.finance/vault/..%2f..%2fevil' \
+ 'https://app.beefy.finance/bsc' \
+ 'https://app.beefy.finance/polygon/vault/0xabc' \
+ 'https://app.beefy.finance/%2f%2fevil.com/vault/0xabc' \
+ 'https://app.beefy.finance/\\evil.com' \
+ 'https://app.beefy.finance/%5C%5Cevil.com' ; do
+  echo "-- $u"
+  curl -sS -m 20 --path-as-is -o /tmp/b -D /tmp/h -w 'code=%{http_code} redirect=%{redirect_url} size=%{size_download}\n' "$u" || echo ERR
+  grep -iE '^(location|x-frame-options|content-type|content-security-policy):' /tmp/h | tr -d '\r' | cut -c1-200
 done
-echo "### suspicious paths"
-for u in https://app.beefy.finance/_headers https://app.beefy.finance/_redirects https://app.beefy.finance/.env https://app.beefy.finance/config.json https://app.beefy.finance/assets/ https://app.beefy.finance/robots.txt; do
-  code=$(curl -sS -m 15 -o /tmp/b -w '%{http_code}' "$u"); echo "$u -> $code ctype=$(file -b --mime-type /tmp/b) size=$(wc -c < /tmp/b) head=$(head -c 80 /tmp/b | tr '\n' ' ')"
+echo "### DoH records"
+for n in reports-collect.beefy.rodeo beefy.rodeo app.beefy.finance app.beefy.com; do
+  echo "-- $n A"; curl -sS -m 15 -H 'accept: application/dns-json' "https://cloudflare-dns.com/dns-query?name=$n&type=A" | head -c 500; echo
+  echo "-- $n CNAME"; curl -sS -m 15 -H 'accept: application/dns-json' "https://cloudflare-dns.com/dns-query?name=$n&type=CNAME" | head -c 500; echo
+  echo "-- $n NS"; curl -sS -m 15 -H 'accept: application/dns-json' "https://cloudflare-dns.com/dns-query?name=$n&type=NS" | head -400; echo
 done
-tar czf /tmp/probe-out.tgz -C /tmp out
-ls -la /tmp/probe-out.tgz
-echo "### PROBE2 DONE"
+echo "### reports-collect http"
+curl -sS -m 20 -D - -o /tmp/b https://reports-collect.beefy.rodeo/csp/app | head -20; echo "body:"; head -c 300 /tmp/b; echo
+curl -sS -m 20 -D - -o /tmp/b https://reports-collect.beefy.rodeo/ | head -15; echo "body:"; head -c 300 /tmp/b; echo
+echo "### sourcemaps/assets"
+for p in /assets/js/entry-index-D_6AAfCY.js.map /assets/index-rI8xjnuV.css.map /assets/js/entry-index-D_6AAfCY.js /assets/index-rI8xjnuV.css /favicon.ico /manifest.json /robots.txt; do
+  echo "-- $p"; curl -sS -m 20 -D /tmp/h -o /tmp/b -w 'code=%{http_code} size=%{size_download} ctype=%{content_type}\n' "https://app.beefy.finance$p"; grep -iE '^(cache-control|x-frame-options|x-content-type-options|content-security-policy|access-control-allow-origin):' /tmp/h | tr -d '\r' | cut -c1-160
+done
+echo "### api payload samples"
+for u in https://api.beefy.finance/articles/latest https://api.beefy.finance/offchain-rewards/active; do
+  echo "-- $u"; curl -sS -m 20 "$u" | head -c 1500; echo
+done
+echo "### OPTIONS preflight on app"
+curl -sS -m 20 -X OPTIONS -D - -o /dev/null -H 'Origin: https://evil.com' -H 'Access-Control-Request-Method: GET' https://app.beefy.finance/ | head -15
+echo "### PROBE3 DONE"
