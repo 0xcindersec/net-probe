@@ -1,0 +1,19 @@
+name: rpcprobe
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+jobs:
+  rpcprobe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: rpc probe
+        run: python3 rpcprobe.py > rpcprobe.log 2>&1; tail -c 200000 rpcprobe.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rpc-out
+          path: |
+            rpc_out.json
+            rpcprobe.log
