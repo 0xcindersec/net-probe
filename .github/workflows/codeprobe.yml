@@ -1,0 +1,13 @@
+name: codeprobe
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['codeprobe.py']
+jobs:
+  codeprobe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 codeprobe.py > codeprobe.log 2>&1; wc -c codeprobe.log; grep -v CODEHEX codeprobe.log | head -60
