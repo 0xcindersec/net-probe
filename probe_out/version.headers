@@ -1,0 +1,25 @@
+HTTP/2 200 
+date: Tue, 22 Dec 2026 05:50:12 GMT
+content-type: application/json
+content-length: 118
+x-git-commit: ac2de4a6b8078530e98b0667021518f9c9068ec7
+report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=6QWrPREhGM6wj6cafF%2BZ3lkUwOmJ%2BLQMhz%2BCZRVms1yxg%2BQA3EwLBXEvd6wsXPqUyXulvUxcex1raiFzOthb1xZuHGj1p1Swt163tOsBxcTFhNxeEltW5oMnLzsmSIvZJ%2BFVqQ%3D%3D"}]}
+nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
+access-control-allow-origin: *
+cache-control: public, max-age=0, must-revalidate
+etag: "61c6c565eaec8b00fd7339abcf052b43"
+content-security-policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://static.cloudflareinsights.com 'sha256-QOkBtZQP01HkJWIkJE4vuTfgIW0zVQzs2VQCQe7edmE='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://beefy.com; connect-src 'self' https: https://cloudflareinsights.com wss://relay.walletconnect.org wss://www.walletlink.org wss://metamask-sdk.api.cx.metamask.io; frame-src 'self' https://verify.walletconnect.org https://fwd.metamask.io; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests; report-to csp
+cross-origin-opener-policy: same-origin-allow-popups
+referrer-policy: same-origin
+reporting-endpoints: csp="https://reports-collect.beefy.rodeo/csp/app"
+x-build-timestamp: 1796903900
+x-content-hash: f0d915f507248340f5ba02a3d90bf756
+x-content-type-options: nosniff
+x-xss-protection: 1; mode=block
+server: cloudflare
+cf-cache-status: DYNAMIC
+expect-ct: max-age=86400, enforce
+x-frame-options: SAMEORIGIN
+cf-ray: a6dcd8fdbcf47085-LAX
+alt-svc: h3=":443"; ma=86400
+

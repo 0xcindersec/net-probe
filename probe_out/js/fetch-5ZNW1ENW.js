@@ -1,0 +1,1 @@
+async function s(r){var t;try{if((t=r.headers.get("Content-Type"))!=null&&t.includes("application/json")){const e=await r.json();if(e.error&&e.description){const{error:n,description:o}=e;return`${n}: ${o}`}}}catch{}}export{s as g};

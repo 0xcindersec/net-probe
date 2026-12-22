@@ -1,0 +1,1 @@
+import{j as s}from"./entry-index-D_6AAfCY.js";import{C as x}from"./react-content-loader.es-DvvedS61.js";const m=({backgroundColor:t="#313759",foregroundColor:e="#8585A6",width:r=64,height:o=16})=>s.jsx(x,{width:r,height:o,viewBox:`0 0 ${r} ${o}`,backgroundColor:t,foregroundColor:e,children:s.jsx("rect",{x:"0",y:"0",width:r,height:o})});export{m as S};
