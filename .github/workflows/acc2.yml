@@ -1,0 +1,13 @@
+name: acc2
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['acc2.py']
+jobs:
+  acc2:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 acc2.py
