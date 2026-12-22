@@ -1,0 +1,13 @@
+name: accessprobe
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['accessprobe.py']
+jobs:
+  accessprobe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip -q install pycryptodome 2>/dev/null; python3 accessprobe.py > accessprobe.log 2>&1; tail -c 200000 accessprobe.log
