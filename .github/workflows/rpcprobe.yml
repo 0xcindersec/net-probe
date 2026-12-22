@@ -16,4 +16,6 @@ jobs:
           name: rpc-out
           path: |
             rpc_out.json
+            beefy_api_vaults.json
+            beefy_api_prices.json
             rpcprobe.log

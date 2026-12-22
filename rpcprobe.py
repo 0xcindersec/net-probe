@@ -67,7 +67,7 @@ def hexstr(r):
         return b.rstrip(b"\x00").decode("utf-8", "ignore")
     return None
 
-SEL = {"want": "0x1f1a17a4", "totalSupply": "0x18160ddd", "balance": "0xb69ef8a8", "strategy": "0xa8c62e76",
+SEL = {"want": "0x1f1fcd51", "totalSupply": "0x18160ddd", "balance": "0xb69ef8a8", "strategy": "0xa8c62e76",
        "ppfs": "0x77c7b8fc", "symbol": "0x95d89b41", "decimals": "0x313ce567"}
 
 def main():
@@ -99,6 +99,10 @@ def main():
             v = r.get("result") if isinstance(r, dict) else None
             if isinstance(v, str) and len(v) >= 66:
                 rec[a]["want"] = "0x" + v[-40:]
+        elif k == "strategy":
+            v = r.get("result") if isinstance(r, dict) else None
+            if isinstance(v, str) and len(v) >= 66:
+                rec[a]["strategy"] = "0x" + v[-40:]
         else:
             rec[a][k] = val(r)
     # phase 2: want token info + balances
@@ -117,7 +121,20 @@ def main():
         if k == "symbol": tok[w]["symbol"] = hexstr(r)
         elif k == "decimals": tok[w]["decimals"] = val(r)
         else: tok[w].setdefault("bal", {})[k.split(":", 1)[1]] = val(r)
-    out = {"t":"rpcprobe","rec":rec,"tokens":tok}
+    api = {}
+    try:
+        req = urllib.request.Request("https://api.beefy.finance/vaults", headers={"user-agent":"beefy-probe/1"})
+        vj = json.loads(urllib.request.urlopen(req, timeout=60).read().decode())
+        req = urllib.request.Request("https://api.beefy.finance/prices", headers={"user-agent":"beefy-probe/1"})
+        pj = json.loads(urllib.request.urlopen(req, timeout=60).read().decode())
+        api = {"vaults_type": type(vj).__name__, "vaults_len": len(vj) if hasattr(vj,"__len__") else None,
+               "vaults_sample": (list(vj.items())[:1] if isinstance(vj, dict) else vj[:1]),
+               "prices_sample": dict(list(pj.items())[:5]) if isinstance(pj, dict) else None}
+        open("beefy_api_vaults.json","w").write(json.dumps(vj))
+        open("beefy_api_prices.json","w").write(json.dumps(pj))
+    except Exception as e:
+        api = {"error": str(e)}
+    out = {"t":"rpcprobe","rec":rec,"tokens":tok,"api_meta":api}
     s = json.dumps(out, separators=(",", ":"), sort_keys=True)
     open("rpc_out.json", "w").write(s)
     print("RPC_PROBE_JSON_BEGIN")
